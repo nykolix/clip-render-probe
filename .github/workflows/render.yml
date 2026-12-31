@@ -1,7 +1,6 @@
 name: render
 
 on:
-  push:
   workflow_dispatch:
 
 jobs:
