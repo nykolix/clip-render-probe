@@ -14,9 +14,16 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg python3-pip jq
           python3 -m pip install -q --upgrade "yt-dlp[default]"
+          python3 -m pip install -q --upgrade bgutil-ytdlp-pot-provider
           # yt-dlp needs a JS runtime + the EJS solver to pass YouTube's bot check.
           curl -fsSL https://deno.land/install.sh | sh -s -- -y
           echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
+          # PO token provider: runs a local server the plugin talks to.
+          git clone --depth 1 --single-branch --branch 2.0.2 \
+            https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git "$HOME/pot"
+          cd "$HOME/pot/server" && npm ci --silent && npx tsc
+          cd "$GITHUB_WORKSPACE"
+          (cd "$HOME/pot/server" && node build/main.js >/tmp/pot.log 2>&1 &) ; sleep 3
           ffmpeg -version | head -1
           yt-dlp --version
       - name: render clips
