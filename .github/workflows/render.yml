@@ -33,6 +33,11 @@ jobs:
           yt-dlp -v --js-runtimes deno --skip-download --list-subs \
             --extractor-args "youtube:player_client=default,mweb,web_embedded,tv" \
             "https://www.youtube.com/watch?v=8q2mzdpIFYQ" 2>&1 | grep -Ei "pot|provider|client|error|Extracting|sub" | head -40
+          echo "---- visitor data route ----"
+          yt-dlp -v --js-runtimes deno --skip-download --list-subs \
+            --extractor-args "youtubetab:skip=webpage" \
+            --extractor-args "youtube:player_skip=webpage,configs;player_client=mweb;po_token=web.gvs+$(curl -s https://www.youtube.com/ | grep -o 'visitorData[^,]*' | head -1 | cut -d'"' -f4)" \
+            "https://www.youtube.com/watch?v=8q2mzdpIFYQ" 2>&1 | grep -Ei "error|Extracting|sub|client" | head -20
       - name: render clips
         run: bash render.sh
       - name: upload clips
