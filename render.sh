@@ -20,9 +20,14 @@ want() {
   return 1
 }
 
-# YouTube blocks plain yt-dlp from datacenter IPs with a bot check. A JS runtime
-# plus the EJS challenge solver (installed by the workflow) gets past it.
-YTDLP=(yt-dlp --js-runtimes deno --extractor-args "youtube:player_client=default,web_safari,tv")
+# YouTube blocks datacenter IPs (GitHub runners included) with "Sign in to
+# confirm you're not a bot". A JS runtime + EJS solver is not enough; a signed-in
+# cookie jar is. Set YT_COOKIES=/path/to/cookies.txt (Netscape format) to pass it.
+# Locally, on a residential IP, no cookies are usually needed.
+YTDLP=(yt-dlp --js-runtimes deno)
+if [ -n "${YT_COOKIES:-}" ] && [ -s "${YT_COOKIES}" ]; then
+  YTDLP+=(--cookies "${YT_COOKIES}")
+fi
 
 mkdir -p clips work
 

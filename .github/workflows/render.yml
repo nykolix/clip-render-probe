@@ -14,30 +14,23 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg python3-pip jq
           python3 -m pip install -q --upgrade "yt-dlp[default]"
-          python3 -m pip install -q --upgrade bgutil-ytdlp-pot-provider
-          # yt-dlp needs a JS runtime + the EJS solver to pass YouTube's bot check.
           curl -fsSL https://deno.land/install.sh | sh -s -- -y
           echo "$HOME/.deno/bin" >> "$GITHUB_PATH"
-          # PO token provider: runs a local server the plugin talks to.
-          git clone --depth 1 --single-branch --branch 2.0.2 \
-            https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git "$HOME/pot"
-          cd "$HOME/pot/server" && npm ci --silent && npx tsc
-          cd "$GITHUB_WORKSPACE"
-          (cd "$HOME/pot/server" && node build/main.js >/tmp/pot.log 2>&1 &) ; sleep 3
           ffmpeg -version | head -1
           yt-dlp --version
-      - name: pot probe
-        continue-on-error: true
+      - name: cookies
+        # YouTube wants a signed-in session for datacenter IPs. Put a Netscape
+        # cookie jar from a YouTube session in the YT_COOKIES secret.
+        env:
+          YT_COOKIES_B64: ${{ secrets.YT_COOKIES }}
         run: |
-          cat /tmp/pot.log 2>/dev/null | tail -20
-          yt-dlp -v --js-runtimes deno --skip-download --list-subs \
-            --extractor-args "youtube:player_client=default,mweb,web_embedded,tv" \
-            "https://www.youtube.com/watch?v=8q2mzdpIFYQ" 2>&1 | grep -Ei "pot|provider|client|error|Extracting|sub" | head -40
-          echo "---- visitor data route ----"
-          yt-dlp -v --js-runtimes deno --skip-download --list-subs \
-            --extractor-args "youtubetab:skip=webpage" \
-            --extractor-args "youtube:player_skip=webpage,configs;player_client=mweb;po_token=web.gvs+$(curl -s https://www.youtube.com/ | grep -o 'visitorData[^,]*' | head -1 | cut -d'"' -f4)" \
-            "https://www.youtube.com/watch?v=8q2mzdpIFYQ" 2>&1 | grep -Ei "error|Extracting|sub|client" | head -20
+          if [ -n "$YT_COOKIES_B64" ]; then
+            echo "$YT_COOKIES_B64" | base64 -d > "$RUNNER_TEMP/yt-cookies.txt"
+            echo "YT_COOKIES=$RUNNER_TEMP/yt-cookies.txt" >> "$GITHUB_ENV"
+            echo "cookies: $(wc -l < "$RUNNER_TEMP/yt-cookies.txt") lines"
+          else
+            echo "no YT_COOKIES secret set; relying on the runner IP"
+          fi
       - name: render clips
         run: bash render.sh
       - name: upload clips

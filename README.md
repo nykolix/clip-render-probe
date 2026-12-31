@@ -51,7 +51,30 @@ The three strongest on reaction + story: **9:18 (fence hurdle)**, **26:52 ("what
 - `templates/description.md` — description/credit template.
 - `README.md` — this file.
 
+## Rendering the clips
+
+`render.sh` cuts each clip from the source, crops to 9:16, and burns the
+auto-captions in. Run it on a machine with `yt-dlp`, `ffmpeg` and `jq`:
+
+    ./render.sh                # all clips in config.clips.json
+    ./render.sh 01-fence-hurdle   # just one
+
+`.github/workflows/render.yml` runs the same script on a GitHub runner and
+uploads `clips/` and `work/` as artifacts.
+
+### The YouTube bot check
+
+From a datacenter IP (GitHub runners, most servers) YouTube answers yt-dlp with
+"Sign in to confirm you're not a bot". Tried and not enough on a runner: a JS
+runtime + the EJS solver, the bgutil PO-token provider, `mweb`/`tv`/
+`web_embedded` clients, and visitor data. A signed-in cookie jar is what clears
+it: put a Netscape-format YouTube cookie jar (base64) in the repo's
+`YT_COOKIES` secret, and the workflow passes it to `render.sh`.
+
+Locally the same script runs fine without cookies on a residential connection.
+
 ## YouTube upload
+
 
 Uploading needs the user's YouTube channel access (OAuth, `youtube.upload` scope). Set that
 up from the Integrations tab; the key is never written into this repo.
