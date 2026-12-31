@@ -63,13 +63,22 @@ jobs:
           mkdir -p clips
           build() {
             id="$1"; v="$2"; a="$3"; s="$4"; e="$5"
+            # ffmpeg shifts each input so its first timestamp is zero; work out
+            # where the clip sits relative to each track's own start time.
+            vst=$(ffprobe -v error -show_entries format=start_time -of default=nw=1:nk=1 "work/mse/$v")
+            ast=$(ffprobe -v error -show_entries format=start_time -of default=nw=1:nk=1 "work/mse/$a")
+            vs=$(python3 -c "print(round(max(0.0, $s - ($vst)), 3))")
+            ve=$(python3 -c "print(round(max(0.0, $e - ($vst)), 3))")
+            as_=$(python3 -c "print(round(max(0.0, $s - ($ast)), 3))")
+            ae=$(python3 -c "print(round(max(0.0, $e - ($ast)), 3))")
+            echo "$id: video start $vst -> trim $vs..$ve; audio start $ast -> atrim $as_..$ae"
             ffmpeg -y -loglevel warning \
               -i "work/mse/$v" -i "work/mse/$a" \
-              -filter_complex "[0:v]trim=start=${s}:end=${e},setpts=PTS-STARTPTS,crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,setsar=1,ass=subs/${id}.ass[v];[1:a]atrim=start=${s}:end=${e},asetpts=PTS-STARTPTS[a]" \
+              -filter_complex "[0:v]trim=start=${vs}:end=${ve},setpts=PTS-STARTPTS,crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,setsar=1,ass=subs/${id}.ass[v];[1:a]atrim=start=${as_}:end=${ae},asetpts=PTS-STARTPTS[a]" \
               -map "[v]" -map "[a]" \
               -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p \
               -c:a aac -b:a 160k -movflags +faststart "clips/${id}.mp4"
-            echo "built clips/${id}.mp4"
+            echo "built clips/${id}.mp4 ($(stat -c%s "clips/${id}.mp4") bytes)"
           }
           build 01-fence-hurdle clip1-video.mp4 clip1-audio.webm 555 572
           build 02-what-happened clip2-video.mp4 clip2-audio.webm 1607 1625
