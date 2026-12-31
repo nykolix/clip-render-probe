@@ -1,0 +1,89 @@
+name: mse-build
+
+# Builds the final clips from the media tracks captured in work/mse/ (video/audio
+# pulled from the player's own buffers), burns the caption cues from subs/cues-*.json
+# and adds the audio.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "work/mse/*"
+      - "subs/*"
+      - ".github/workflows/mse-build.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          ffmpeg -version | head -1
+      - name: subs
+        run: |
+          python3 - <<'PY'
+          import json, glob, os
+          head = """[Script Info]
+          ScriptType: v4.00+
+          PlayResX: 1080
+          PlayResY: 1920
+          WrapStyle: 0
+
+          [V4+ Styles]
+          Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+          Style: Sub,DejaVu Sans,56,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,5,2,2,60,60,420,1
+
+          [Events]
+          Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+          """
+          def ts(t):
+              h = int(t // 3600); m = int(t % 3600 // 60); s = t % 60
+              return f"{h}:{m:02d}:{s:05.2f}"
+          for f in sorted(glob.glob('subs/cues-*.json')):
+              cues = json.load(open(f))
+              name = os.path.basename(f)[5:-5]
+              with open(f'subs/{name}.ass', 'w') as out:
+                  out.write(head)
+                  for i, (t, txt) in enumerate(cues):
+                      end = cues[i + 1][0] if i + 1 < len(cues) else t + 1.2
+                      if end <= t:
+                          end = t + 0.5
+                      txt = txt.replace('\\', '\\\\').replace('{', '\\{').replace('}', '\\}')
+                      out.write(f"Dialogue: 0,{ts(t)},{ts(end)},Sub,,0,0,0,,{txt}\n")
+          PY
+          ls -la subs
+      - name: build clips
+        run: |
+          mkdir -p clips
+          build() {
+            id="$1"; v="$2"; a="$3"; s="$4"; e="$5"
+            ffmpeg -y -loglevel warning \
+              -i "work/mse/$v" -i "work/mse/$a" \
+              -filter_complex "[0:v]trim=start=${s}:end=${e},setpts=PTS-STARTPTS,crop=ih*9/16:ih,scale=1080:1920:flags=lanczos,setsar=1,ass=subs/${id}.ass[v];[1:a]atrim=start=${s}:end=${e},asetpts=PTS-STARTPTS[a]" \
+              -map "[v]" -map "[a]" \
+              -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p \
+              -c:a aac -b:a 160k -movflags +faststart "clips/${id}.mp4"
+            echo "built clips/${id}.mp4"
+          }
+          build 01-fence-hurdle clip1-video.mp4 clip1-audio.webm 555 572
+          build 02-what-happened clip2-video.mp4 clip2-audio.webm 1607 1625
+          build 03-gas-station clip3-video.mp4 clip3-audio.webm 1964 1984
+          ls -la clips
+          ffprobe -hide_banner -show_entries stream=codec_name,width,height,duration -of default=nw=1 clips/01-fence-hurdle.mp4
+      - name: commit clips
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add clips
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "Rebuild clips with audio and clean captions"
+            git push
+          fi
