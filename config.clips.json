@@ -1,0 +1,41 @@
+{
+  "source": {
+    "videoId": "8q2mzdpIFYQ",
+    "title": "CaseOh Reacts To The Dumbest Driving Fails",
+    "channel": "MoreCaseOh",
+    "channelUrl": "https://www.youtube.com/@MoreCaseOh",
+    "durationSeconds": 2111
+  },
+  "clips": [
+    {
+      "id": "01-fence-hurdle",
+      "start": "9:15",
+      "end": "9:32",
+      "startSeconds": 555,
+      "endSeconds": 572,
+      "hook": "He jumped the fence like it was nothing",
+      "title": "CaseOh Loses It At The Fence Hurdle",
+      "captionNote": "best bit per comments: 9:18-9:19, clean 8-foot fence jump"
+    },
+    {
+      "id": "02-what-happened",
+      "start": "26:47",
+      "end": "27:05",
+      "startSeconds": 1607,
+      "endSeconds": 1625,
+      "hook": "\"What happened?\" He literally hit him",
+      "title": "CaseOh Reacts To The Most Obvious Crash Ever",
+      "captionNote": "26:52 - top comment is about this line"
+    },
+    {
+      "id": "03-gas-station",
+      "start": "32:44",
+      "end": "33:04",
+      "startSeconds": 1964,
+      "endSeconds": 1984,
+      "hook": "He drove straight into the gas station checkout",
+      "title": "CaseOh Cannot Believe This Gas Station Collision",
+      "captionNote": "32:50 - commenter's biggest fear at a gas station"
+    }
+  ]
+}

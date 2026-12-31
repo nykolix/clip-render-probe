@@ -1,0 +1,34 @@
+name: probe
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg python3-pip
+          python3 -m pip install -q --upgrade yt-dlp
+          yt-dlp --version
+      - name: caption probe
+        continue-on-error: true
+        run: |
+          yt-dlp --skip-download --list-subs "https://www.youtube.com/watch?v=8q2mzdpIFYQ" 2>&1 | tail -30
+          yt-dlp --write-auto-subs --sub-langs en --sub-format json3 --skip-download -o "caps/%(id)s" "https://www.youtube.com/watch?v=8q2mzdpIFYQ" 2>&1 | tail -20
+          ls -la caps/ 2>&1
+          head -c 400 caps/*.json3 2>/dev/null
+      - name: format probe
+        continue-on-error: true
+        run: |
+          yt-dlp -F "https://www.youtube.com/watch?v=8q2mzdpIFYQ" 2>&1 | tail -40
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: probe-out
+          path: caps/
