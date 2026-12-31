@@ -53,25 +53,36 @@ The three strongest on reaction + story: **9:18 (fence hurdle)**, **26:52 ("what
 
 ## Rendering the clips
 
-`render.sh` cuts each clip from the source, crops to 9:16, and burns the
-auto-captions in. Run it on a machine with `yt-dlp`, `ffmpeg` and `jq`:
+`render.sh` cuts each clip from the source with yt-dlp, crops to 9:16, and burns
+the auto-captions in. Run it on a machine with `yt-dlp`, `ffmpeg` and `jq`:
 
     ./render.sh                # all clips in config.clips.json
     ./render.sh 01-fence-hurdle   # just one
 
-`.github/workflows/render.yml` runs the same script on a GitHub runner and
-uploads `clips/` and `work/` as artifacts.
+### How clips/ was actually produced
+
+YouTube blocks yt-dlp from datacenter IPs (GitHub runners) with a bot check, so
+the first three clips were captured from the chat's browser instead: the video
+page was played on the phone, a canvas drew the 9:16 crop with the player's
+auto-captions burned in, and the frames were recorded with MediaRecorder into
+`work/*.mp4` (540x960). `.github/workflows/assemble.yml` then upscales each one
+to 1080x1920 and commits the results to `clips/`.
+
+Known gap: those captures are **silent**. WebAudio capture of the media element
+is silenced by WebKit's cross-origin rule for MSE playback, and YouTube's player
+response only exposes SABR formats (no direct audio URL). Getting audio needs
+either a signed-in cookie jar for yt-dlp on the runner, or a yt-dlp run on a
+residential connection.
 
 ### The YouTube bot check
 
-From a datacenter IP (GitHub runners, most servers) YouTube answers yt-dlp with
-"Sign in to confirm you're not a bot". Tried and not enough on a runner: a JS
-runtime + the EJS solver, the bgutil PO-token provider, `mweb`/`tv`/
-`web_embedded` clients, and visitor data. A signed-in cookie jar is what clears
-it: put a Netscape-format YouTube cookie jar (base64) in the repo's
-`YT_COOKIES` secret, and the workflow passes it to `render.sh`.
+Tried and not enough on a runner: a JS runtime + the EJS solver, the bgutil
+PO-token provider, `mweb`/`tv`/`web_embedded` clients, and visitor data. A
+signed-in cookie jar is what clears it: put a Netscape-format YouTube cookie jar
+(base64) in the repo's `YT_COOKIES` secret, and the workflow passes it to
+`render.sh`.
 
-Locally the same script runs fine without cookies on a residential connection.
+Locally `render.sh` runs fine without cookies on a residential connection.
 
 ## YouTube upload
 
