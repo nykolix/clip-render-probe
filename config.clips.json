@@ -4,37 +4,80 @@
     "title": "CaseOh Reacts To The Dumbest Driving Fails",
     "channel": "MoreCaseOh",
     "channelUrl": "https://www.youtube.com/@MoreCaseOh",
+    "url": "https://www.youtube.com/watch?v=8q2mzdpIFYQ",
     "durationSeconds": 2111
   },
   "clips": [
     {
       "id": "01-fence-hurdle",
+      "file": "clips/01-fence-hurdle.mp4",
       "start": "9:15",
       "end": "9:32",
       "startSeconds": 555,
       "endSeconds": 572,
-      "hook": "He jumped the fence like it was nothing",
-      "title": "CaseOh Loses It At The Fence Hurdle",
+      "title": "CaseOh Reacts To The Cleanest 8-Foot Fence Jump",
+      "hook": "He hurdled an 8-foot fence like it was a curb",
+      "sourceUrl": "https://www.youtube.com/watch?v=8q2mzdpIFYQ&t=555s",
+      "description": "CaseOh Reacts To The Cleanest 8-Foot Fence Jump\n\nHe hurdled an 8-foot fence like it was a curb\n\nFull reaction: CaseOh Reacts To The Dumbest Driving Fails — MoreCaseOh\nhttps://www.youtube.com/watch?v=8q2mzdpIFYQ&t=555s\n\nClip 9:15–9:32 of the original video. All credit to MoreCaseOh.\n\n#caseoh #reaction #dashcam #shorts",
+      "tags": [
+        "caseoh",
+        "caseoh reacts",
+        "caseoh clips",
+        "driving fails",
+        "funny fails",
+        "fence jump",
+        "dashcam",
+        "reaction",
+        "shorts"
+      ],
       "captionNote": "best bit per comments: 9:18-9:19, clean 8-foot fence jump"
     },
     {
       "id": "02-what-happened",
+      "file": "clips/02-what-happened.mp4",
       "start": "26:47",
       "end": "27:05",
       "startSeconds": 1607,
       "endSeconds": 1625,
-      "hook": "\"What happened?\" He literally hit him",
       "title": "CaseOh Reacts To The Most Obvious Crash Ever",
+      "hook": "\"What happened?\" He literally hit him",
+      "sourceUrl": "https://www.youtube.com/watch?v=8q2mzdpIFYQ&t=1607s",
+      "description": "CaseOh Reacts To The Most Obvious Crash Ever\n\n\"What happened?\" He literally hit him\n\nFull reaction: CaseOh Reacts To The Dumbest Driving Fails — MoreCaseOh\nhttps://www.youtube.com/watch?v=8q2mzdpIFYQ&t=1607s\n\nClip 26:47–27:05 of the original video. All credit to MoreCaseOh.\n\n#caseoh #reaction #dashcam #shorts",
+      "tags": [
+        "caseoh",
+        "caseoh reacts",
+        "caseoh clips",
+        "driving fails",
+        "bad drivers",
+        "dashcam",
+        "car crash",
+        "reaction",
+        "shorts"
+      ],
       "captionNote": "26:52 - top comment is about this line"
     },
     {
       "id": "03-gas-station",
+      "file": "clips/03-gas-station.mp4",
       "start": "32:44",
       "end": "33:04",
       "startSeconds": 1964,
       "endSeconds": 1984,
+      "title": "CaseOh Can't Believe This Gas Station Crash",
       "hook": "He drove straight into the gas station checkout",
-      "title": "CaseOh Cannot Believe This Gas Station Collision",
+      "sourceUrl": "https://www.youtube.com/watch?v=8q2mzdpIFYQ&t=1964s",
+      "description": "CaseOh Can't Believe This Gas Station Crash\n\nHe drove straight into the gas station checkout\n\nFull reaction: CaseOh Reacts To The Dumbest Driving Fails — MoreCaseOh\nhttps://www.youtube.com/watch?v=8q2mzdpIFYQ&t=1964s\n\nClip 32:44–33:04 of the original video. All credit to MoreCaseOh.\n\n#caseoh #reaction #dashcam #shorts",
+      "tags": [
+        "caseoh",
+        "caseoh reacts",
+        "caseoh clips",
+        "driving fails",
+        "gas station crash",
+        "crash",
+        "dashcam",
+        "reaction",
+        "shorts"
+      ],
       "captionNote": "32:50 - commenter's biggest fear at a gas station"
     }
   ]

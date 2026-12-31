@@ -47,7 +47,9 @@ The three strongest on reaction + story: **9:18 (fence hurdle)**, **26:52 ("what
 
 ## Files
 
-- `config.clips.json` — the clip list for this source video (times, titles, hooks).
+- `config.clips.json` — the clip list for this source video: times, `title`, `hook`,
+  the filled `description` (from `templates/description.md`), `tags` and `file`, ready
+  for the upload step to read.
 - `templates/description.md` — description/credit template.
 - `README.md` — this file.
 
