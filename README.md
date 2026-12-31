@@ -63,20 +63,22 @@ the auto-captions in. Run it on a machine with `yt-dlp`, `ffmpeg` and `jq`:
     ./render.sh                # all clips in config.clips.json
     ./render.sh 01-fence-hurdle   # just one
 
-### How clips/ was actually produced
+### How clips/ is produced
 
 YouTube blocks yt-dlp from datacenter IPs (GitHub runners) with a bot check, so
-the first three clips were captured from the chat's browser instead: the video
-page was played on the phone, a canvas drew the 9:16 crop with the player's
-auto-captions burned in, and the frames were recorded with MediaRecorder into
-`work/*.mp4` (540x960). `.github/workflows/assemble.yml` then upscales each one
-to 1080x1920 and commits the results to `clips/`.
+the clips are built from media captured in the chat's browser on the phone:
+the player's MediaSource buffers were patched to save every appended fragment
+(AV1 video fMP4 + Opus WebM) while seeking to each clip's range, giving
+`work/mse/clipN-video.mp4` and `clipN-audio.webm` with real sound. Caption text
+was sampled from the player's live captions (with the `>>` speaker markers
+stripped) into `subs/cues-*.json`. `.github/workflows/mse-build.yml` trims each
+range, crops to 9:16, scales to 1080x1920, burns the cues as subtitles with
+libass, muxes the AAC audio and commits `clips/*.mp4`.
 
-Known gap: those captures are **silent**. WebAudio capture of the media element
-is silenced by WebKit's cross-origin rule for MSE playback, and YouTube's player
-response only exposes SABR formats (no direct audio URL). Getting audio needs
-either a signed-in cookie jar for yt-dlp on the runner, or a yt-dlp run on a
-residential connection.
+The first generation (before audio) was recorded via canvas + MediaRecorder
+into `work/*.mp4` by `assemble.yml`; those silent files are superseded. WebAudio
+capture of the media element stayed silent (WebKit mutes cross-origin MSE audio
+in WebAudio), which is why the fragment capture route was used instead.
 
 ### The YouTube bot check
 
