@@ -20,12 +20,16 @@ want() {
   return 1
 }
 
+# YouTube blocks plain yt-dlp from datacenter IPs with a bot check. A JS runtime
+# plus the EJS challenge solver (installed by the workflow) gets past it.
+YTDLP=(yt-dlp --js-runtimes deno --extractor-args "youtube:player_client=default,web_safari,tv")
+
 mkdir -p clips work
 
 # One-time: the whole auto-caption track, as json3, for all clips from this source.
 if [ ! -s "work/${src_id}.json3" ]; then
   echo "fetching captions for ${src_id}"
-  yt-dlp --skip-download --write-auto-subs --sub-langs en --sub-format json3 \
+  "${YTDLP[@]}" --skip-download --write-auto-subs --sub-langs en --sub-format json3 \
     -o "work/${src_id}" "https://www.youtube.com/watch?v=${src_id}"
 fi
 
@@ -41,7 +45,7 @@ jq -c '.clips[]' "$cfg" | while read -r clip; do
   echo "=== ${id}  ${start}s -> ${end}s  (${dur}s)"
 
   if [ ! -s "work/${id}.mp4" ]; then
-    yt-dlp -f "bv*[ext=mp4][height<=1080]+ba[ext=m4a]/mp4" \
+    "${YTDLP[@]}" -f "bv*[ext=mp4][height<=1080]+ba[ext=m4a]/mp4" \
       --download-sections "*${start}-${end}" \
       --force-keyframes-at-cuts \
       -o "work/${id}.mp4" "https://www.youtube.com/watch?v=${src_id}"
