@@ -51,6 +51,8 @@ The three strongest on reaction + story: **9:18 (fence hurdle)**, **26:52 ("what
   the filled `description` (from `templates/description.md`), `tags` and `file`, ready
   for the upload step to read.
 - `templates/description.md` — description/credit template.
+- `status.json` — pipeline state per clip: `sourceTimestamp`, `render` (pending/done),
+  `subtitles` (sidecar path or null), `title`, `upload` (pending/done).
 - `README.md` — this file.
 
 ## Rendering the clips

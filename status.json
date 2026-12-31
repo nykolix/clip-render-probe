@@ -1,0 +1,38 @@
+{
+  "updated": "2026-12-31",
+  "source": {
+    "videoId": "8q2mzdpIFYQ",
+    "title": "CaseOh Reacts To The Dumbest Driving Fails",
+    "channel": "MoreCaseOh"
+  },
+  "notes": "Captions are burned into the rendered clips at capture time, so there are no sidecar subtitle files and subtitles is null.",
+  "clips": [
+    {
+      "id": "01-fence-hurdle",
+      "sourceTimestamp": "9:15-9:32",
+      "render": "done",
+      "file": "clips/01-fence-hurdle.mp4",
+      "subtitles": null,
+      "title": "CaseOh Reacts To The Cleanest 8-Foot Fence Jump",
+      "upload": "pending"
+    },
+    {
+      "id": "02-what-happened",
+      "sourceTimestamp": "26:47-27:05",
+      "render": "done",
+      "file": "clips/02-what-happened.mp4",
+      "subtitles": null,
+      "title": "CaseOh Reacts To The Most Obvious Crash Ever",
+      "upload": "pending"
+    },
+    {
+      "id": "03-gas-station",
+      "sourceTimestamp": "32:44-33:04",
+      "render": "done",
+      "file": "clips/03-gas-station.mp4",
+      "subtitles": null,
+      "title": "CaseOh Can't Believe This Gas Station Crash",
+      "upload": "pending"
+    }
+  ]
+}
